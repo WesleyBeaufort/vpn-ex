@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPN EX — Collecteur</title>
+<style>
+:root{--bg:#0a0d14;--side:#0e121b;--card:#131926;--elev:#1a2234;--hover:#212b42;--bd:#243049;--tx:#e8eef9;--mu:#8393b2;
+--ac:#6366f1;--ac2:#8b5cf6;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--cy:#22d3ee;--r:14px;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b1f4a55,transparent),var(--bg);color:var(--tx);
+font:14px/1.45 "Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;display:flex;overflow:hidden}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3754;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+aside{width:232px;background:var(--side);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:18px 12px;flex:none}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 10px 20px}
+.logo i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-style:normal;font-size:18px;box-shadow:0 6px 20px #6366f155}
+.logo b{font-size:16px;letter-spacing:.2px}.logo small{display:block;color:var(--mu);font-size:11px}
+nav button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:11px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--mu);cursor:pointer;margin-bottom:2px;font-weight:500}
+nav button:hover{background:var(--elev);color:var(--tx)}
+nav button.on{background:linear-gradient(90deg,#6366f126,#8b5cf614);color:#fff;box-shadow:inset 3px 0 0 var(--ac)}
+nav button span.ic{width:20px;text-align:center}
+.side-foot{margin-top:auto;padding:12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;font-size:12px;color:var(--mu)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mu);margin-right:6px}
+.dot.run{background:var(--ok);box-shadow:0 0 0 0 #22c55e88;animation:pl 1.5s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 8px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+main{flex:1;overflow:auto;padding:26px 30px 40px}
+h2{margin:0 0 4px;font-size:22px}.sub{color:var(--mu);margin-bottom:20px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.g2{grid-template-columns:1fr 1fr}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px}
+.stat .l{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.stat .v{font-size:30px;font-weight:700;margin-top:4px;background:linear-gradient(90deg,#fff,#b8c0ff);-webkit-background-clip:text;color:transparent}
+.stat .s{color:var(--mu);font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+button.b{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 16px;border-radius:10px;font-weight:600;background:var(--elev);border:1px solid var(--bd);color:var(--tx);display:inline-flex;gap:8px;align-items:center}
+button.b:hover{background:var(--hover)}button.b:disabled{opacity:.5;pointer-events:none}
+button.p{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;box-shadow:0 6px 18px #6366f144}button.p:hover{filter:brightness(1.1);background:linear-gradient(135deg,var(--ac),var(--ac2))}
+button.d{color:#fca5a5}button.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+input,select,textarea{background:var(--elev);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:9px 12px;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}textarea{width:100%;min-height:110px;font-family:var(--mono);font-size:12px;resize:vertical}
+.bar{height:10px;border-radius:8px;background:var(--elev);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--cy));border-radius:8px;transition:width .4s}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:8px 10px;border-bottom:1px solid var(--bd)}
+td{padding:9px 10px;border-bottom:1px solid #1c2640;vertical-align:middle;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:#ffffff05}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;background:#6366f126;color:#c7c9ff}
+.tag.ok{background:#22c55e22;color:#86efac}.tag.err{background:#ef444422;color:#fca5a5}.tag.warn{background:#f59e0b22;color:#fcd34d}.tag.mu{background:#ffffff10;color:var(--mu)}
+.mono{font-family:var(--mono);font-size:12px}.hide{display:none}
+.log{font-family:var(--mono);font-size:12px;max-height:340px;overflow:auto}.log div{padding:3px 0;border-bottom:1px dashed #1c2640}.log .warn{color:#fcd34d}.log .error{color:#fca5a5}
+.pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--mu)}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--elev);border:1px solid var(--ac);padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px #000a;transform:translateY(90px);opacity:0;transition:.3s;z-index:9}
+.toast.on{transform:none;opacity:1}
+.sw{position:relative;width:42px;height:24px;flex:none}.sw input{display:none}.sw i{position:absolute;inset:0;background:var(--hover);border-radius:20px;cursor:pointer;transition:.2s}
+.sw i:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+i{background:var(--ac)}.sw input:checked+i:before{left:21px}
+label.f{display:flex;flex-direction:column;gap:5px;color:var(--mu);font-size:12px}
+.proto{display:flex;align-items:center;gap:10px;margin:7px 0}.proto b{width:90px;font-weight:500}.proto .bar{flex:1}.proto span{width:70px;text-align:right;color:var(--mu)}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><i>🛰️</i><div><b>VPN EX</b><small>Collecteur de configs</small></div></div>
+  <nav id="nav">
+    <button data-p="dash" class="on"><span class="ic">📊</span>Tableau de bord</button>
+    <button data-p="cfg"><span class="ic">🔑</span>Configs</button>
+    <button data-p="ch"><span class="ic">📡</span>Canaux Telegram</button>
+    <button data-p="px"><span class="ic">🧿</span>Proxys ip:port</button>
+    <button data-p="alt"><span class="ic">🌐</span>Autres sources</button>
+    <button data-p="files"><span class="ic">🗂️</span>Fichiers</button>
+    <button data-p="log"><span class="ic">📜</span>Journal</button>
+    <button data-p="set"><span class="ic">⚙️</span>Paramètres</button>
+  </nav>
+  <div class="side-foot"><div><span class="dot" id="sdot"></span><span id="sphase">…</span></div><div id="snext" style="margin-top:4px"></div></div>
+</aside>
+<main>
+
+<section id="p-dash">
+  <div class="row"><div><h2>Tableau de bord</h2><div class="sub">Collecte automatique sans doublons — Telegram + sources alternatives</div></div><div class="sp"></div>
+    <button class="b p" id="bStart">▶ Lancer un cycle</button><button class="b d" id="bStop">■ Arrêter</button></div>
+  <div class="grid g4" id="stats"></div>
+  <div class="card" style="margin-top:14px"><div class="row"><b>🎯 Sources valides</b><div class="sp"></div><span class="sub" id="goaltxt" style="margin:0"></span></div>
+    <div class="bar" style="margin:12px 0 8px"><i id="goalbar" style="width:0"></i></div><div class="sub" id="goalsub" style="margin:0"></div></div>
+  <div class="card" style="margin-top:14px"><div class="row"><b>VPN par type d\'IP</b><div class="sp"></div><span class="sub" id="vprog" style="margin:0"></span></div>
+    <div class="grid g4" id="vstats" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:12px"><button class="b" data-copy="/all.txt?category=vpn">Copier 🛡️ VPN</button><button class="b" data-save="/all.txt?category=vpn|vpn_ip_vpn.txt">💾 VPN</button><button class="b" data-copy="/all.txt?category=mobile">Copier 📱 mobile</button><button class="b" data-copy="/all.txt?category=residential">Copier 🏠 résidentiel</button><button class="b" data-copy="/all.txt?category=datacenter">Copier 🏢 datacenter</button>
+      <button class="b" data-save="/all.txt?category=mobile|vpn_mobile.txt">💾 mobile</button><button class="b" data-save="/all.txt?category=residential|vpn_residentiel.txt">💾 résidentiel</button><button class="b" data-save="/all.txt?category=datacenter|vpn_datacenter.txt">💾 datacenter</button></div></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="row"><b>Cycle en cours</b><div class="sp"></div><span class="tag" id="cphase">idle</span></div>
+      <div class="bar" style="margin:14px 0 8px"><i id="cbar" style="width:0"></i></div>
+      <div class="sub" id="ctext" style="margin:0">Aucun cycle actif</div>
+      <div class="row" style="margin-top:12px"><span class="tag ok" id="cnew">+0 nouvelles</span><span class="tag mu" id="cdup">0 doublons</span></div></div>
+    <div class="card"><b>Protocoles</b><div id="protos" style="margin-top:10px"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="row"><b>Exporter</b><div class="sp"></div>
+    <button class="b" data-copy="/all.txt">Copier tout</button><button class="b" data-save="/all.txt|all_configs.txt">Enregistrer tout (.txt)</button>
+    <button class="b" data-save="/all.txt?format=base64|subscription_b64.txt">Abonnement base64</button><button class="b" data-save="/latest.txt|dernier_lot.txt">Dernier lot</button></div></div>
+</section>
+
+<section id="p-cfg" class="hide">
+  <h2>Configs</h2><div class="sub">Tous les nœuds uniques collectés</div>
+  <div class="row" style="margin-bottom:12px"><input id="cq" placeholder="Rechercher hôte, canal, lien…" style="width:300px">
+    <select id="cproto"><option value="">Tous protocoles</option><option>vless</option><option>vmess</option><option>trojan</option><option>ss</option><option>hysteria2</option><option>hy2</option><option>tuic</option><option>ssr</option><option>openvpn</option><option>sstp</option><option>softether</option><option>l2tp</option><option>wireguard</option><option>anytls</option></select>
+    <select id="ccat"><option value="">Tous types d'IP</option><option value="vpn">🛡️ VPN</option><option value="mobile">📱 Mobile</option><option value="residential">🏠 Résidentiel</option><option value="datacenter">🏢 Datacenter</option></select>
+    <select id="cstat"><option value="active">Actifs</option><option value="blocked">Bloqués</option><option value="">Tous</option></select>
+    <div class="sp"></div><button class="b p" id="bVcl">🧭 Classer mes VPN</button><button class="b" id="bVcat">Copier selon filtre</button><button class="b" id="bImp">＋ Importer</button></div>
+  <div class="card" id="impbox" style="display:none;margin-bottom:12px"><textarea id="imptxt" placeholder="Colle des liens vless:// vmess:// trojan:// ss:// …"></textarea><div class="row" style="margin-top:8px"><button class="b p" id="bImpGo">Importer</button></div></div>
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>Proto</th><th>Hôte</th><th>Port</th><th>Type IP</th><th>Pays</th><th>Source</th><th>Date</th><th></th></tr></thead><tbody id="cbody"></tbody></table></div>
+  <div class="pg"><span id="cinfo"></span><button class="b sm" id="cprev">←</button><button class="b sm" id="cnext">→</button></div>
+</section>
+
+<section id="p-ch" class="hide">
+  <div class="row"><div><h2>Canaux Telegram</h2><div class="sub">Découvre, valide et collecte les canaux publics</div></div><div class="sp"></div>
+    <button class="b p" id="bDisc">🔎 Découvrir de nouveaux canaux</button><button class="b" id="bVal">✅ Valider</button><input type="number" id="snrounds" min="0" max="1000" value="0" title="Nombre de tours (0 = illimité, s'arrête seul)" style="width:78px"><button class="b p" id="bSnow">🌱 Croissance auto</button><button class="b d" id="bSnowStop">⏹</button><button class="b d" id="bPurge">🗑 Purger invalides</button></div>
+  <div class="grid g4" id="chstats" style="margin-bottom:14px"></div>
+  <div class="row" style="margin-bottom:12px"><input id="chq" placeholder="Rechercher un canal…" style="width:260px">
+    <select id="chf"><option value="all">Tous</option><option value="valid">Valides</option><option value="productive">Productifs</option><option value="unchecked">Non vérifiés</option><option value="invalid">Invalides</option><option value="disabled">Désactivés</option><option value="vcat:vpn">🛡️ Publie des VPN (IP VPN)</option><option value="vcat:mobile">📱 Publie des VPN mobile</option><option value="vcat:residential">🏠 Publie des VPN résidentiels</option><option value="vcat:datacenter">🏢 Publie des VPN datacenter</option><option value="cat:mobile">📱 Mobile</option><option value="cat:residential">🏠 Résidentiel</option><option value="cat:datacenter">🏢 Datacenter</option></select>
+    <input id="chadd" placeholder="@canal1 t.me/canal2 …" style="width:260px"><button class="b" id="bChAdd">Ajouter</button></div>
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>Canal</th><th>État</th><th>Abonnés</th><th>Configs</th><th>🛡️ / 📱 / 🏠 / 🏢</th><th>Dernier scan</th><th>Catégorie</th><th>Origine</th><th></th></tr></thead><tbody id="chbody"></tbody></table></div>
+  <div class="pg"><span id="chinfo"></span><button class="b sm" id="chprev">←</button><button class="b sm" id="chnext">→</button></div>
+</section>
+
+<section id="p-px" class="hide">
+  <div class="row"><div><h2>Proxys</h2><div class="sub">HTTP / SOCKS testés en vrai · classés mobile, résidentiel, datacenter</div></div><div class="sp"></div>
+    <button class="b p" id="bPxGo">⚡ Collecter + tester</button><button class="b" id="bPxDisc">📡 Trouver canaux proxy</button></div>
+  <div class="grid g4" id="pxstats" style="margin-bottom:14px"></div>
+  <div class="card" style="margin-bottom:14px"><div class="row"><b id="pxphase">Inactif</b><div class="sp"></div><span class="sub" id="pxprog" style="margin:0"></span></div><div class="bar" style="margin-top:10px"><i id="pxbar" style="width:0"></i></div></div>
+  <div class="row" style="margin-bottom:12px">
+    <select id="pxcat"><option value="">Toutes catégories</option><option value="mobile">📱 Mobile</option><option value="residential">🏠 Résidentiel</option><option value="datacenter">🏢 Datacenter</option></select>
+    <select id="pxtype"><option value="">Tous types</option><option>http</option><option>socks4</option><option>socks5</option></select>
+    <input id="pxq" placeholder="IP ou opérateur…" style="width:220px"><div class="sp"></div>
+    <button class="b" id="bPxCopy">Copier la liste</button><button class="b" id="bPxSave">Enregistrer (.txt)</button></div>
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>Type</th><th>Adresse</th><th>Catégorie</th><th>Pays</th><th>Opérateur</th><th>Latence</th><th></th></tr></thead><tbody id="pxbody"></tbody></table></div>
+  <div class="pg"><span id="pxinfo"></span><button class="b sm" id="pxprev">←</button><button class="b sm" id="pxnext">→</button></div>
+</section>
+
+<section id="p-alt" class="hide">
+  <h2>Autres sources</h2><div class="sub">VPN Gate et sites du même genre, dépôts GitHub, GitLab, Gists, blogs… (hors Telegram)</div>
+  <div class="card" style="margin-bottom:12px"><div class="row"><input id="alturl" placeholder="URL(s) à ajouter" style="flex:1;min-width:260px"><select id="altkind"><option value="sub_raw">Abonnement brut</option><option value="clash_yaml">Clash YAML</option><option value="singbox_json">sing-box JSON</option><option value="node_blog">Blog</option><option value="social_api">API sociale</option><option value="vpn_list">Liste de serveurs VPN (type VPN Gate)</option><option value="vpn_site">Site de serveurs / nœuds</option><option value="vpn_repo">Dépôt GitHub entier</option></select><button class="b p" id="bAltAdd">Ajouter</button></div></div>
+  <div class="row" style="margin-bottom:12px"><input id="altq" placeholder="Filtrer…" style="width:260px"><div class="sp"></div><button class="b p" id="bSites">🌍 Trouver des sites VPN et dépôts</button><button class="b" id="bOvpn">💾 Fichiers OpenVPN (.zip)</button></div>
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>Source</th><th>Type</th><th>Configs</th><th>🛡️ / 📱 / 🏠 / 🏢</th><th>Dernier scan</th><th>Erreurs</th><th></th></tr></thead><tbody id="altbody"></tbody></table></div>
+</section>
+
+<section id="p-files" class="hide"><h2>Fichiers</h2><div class="sub">Un lot est créé à chaque cycle qui trouve des nouveautés</div>
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>Fichier</th><th>Nœuds</th><th>Doublons évités</th><th>Date</th><th></th></tr></thead><tbody id="fbody"></tbody></table></div></section>
+
+<section id="p-log" class="hide"><h2>Journal</h2><div class="sub">Activité en direct</div><div class="card log" id="logbox" style="max-height:none"></div></section>
+
+<section id="p-set" class="hide"><h2>Paramètres</h2><div class="sub">Réglages de la collecte</div>
+  <div class="card"><div class="grid g4">
+    <label class="f">Intervalle (secondes)<input type="number" id="s_interval"></label>
+    <label class="f">Canaux max / cycle<input type="number" id="s_maxch"></label>
+    <label class="f">Pages / canal<input type="number" id="s_pages"></label>
+    <label class="f">Threads<input type="number" id="s_workers"></label></div>
+    <div class="grid g2" style="margin-top:16px">
+      <label class="row"><span class="sw"><input type="checkbox" id="s_auto"><i></i></span>Collecte automatique</label>
+      <label class="row"><span class="sw"><input type="checkbox" id="s_alt"><i></i></span>Inclure les sources alternatives</label>
+      <label class="row"><span class="sw"><input type="checkbox" id="s_paste"><i></i></span>Suivre les liens pastes (telegra.ph, rentry…)</label></div>
+    <div class="card" style="margin-top:16px;background:var(--elev)"><b>🔒 Proxy de sortie</b><div class="sub" style="margin:2px 0 10px">Tout le trafic web de l'application (Telegram, GitHub, Bing, ip-api) passe par ce proxy HTTP au lieu de ton IP.</div>
+      <label class="f" style="max-width:520px">Proxy HTTP — <span id="pxstate"></span><input type="password" id="s_proxy" placeholder="hôte:port:utilisateur:motdepasse  (laisser vide = inchangé)"></label>
+      <div class="row" style="margin-top:12px"><label class="row"><span class="sw"><input type="checkbox" id="s_via"><i></i></span>Tester aussi les serveurs VPN / proxys via ce proxy (tunnel CONNECT)</label></div>
+      <label class="f" style="margin-top:12px;max-width:520px">Vitesse de découverte / validation (1–100 en parallèle) : <b id="dwv">40</b><input type="range" id="s_dw" min="1" max="100" step="1" value="40"></label>
+      <label class="f" style="margin-top:12px;max-width:520px">Connexions de test en parallèle : <b id="twv">400</b><input type="range" id="s_tw" min="250" max="1500" step="50" value="400"></label>
+      <div class="row" style="margin-top:12px"><button class="b d sm" id="bProxyClear">Retirer le proxy</button></div></div>
+    <div class="card" style="margin-top:16px;background:var(--elev)"><b>🐙 Envoi vers ton GitHub</b><div class="sub" style="margin:2px 0 10px">Après chaque cycle, les nouveaux liens VPN sont répartis dans 3 fichiers (15 Mo max chacun) qui remplacent les précédents sur ton dépôt.</div>
+      <div class="grid g2"><label class="f">Dépôt (ton-pseudo/nom-du-depot)<input id="s_ghrepo" placeholder="ton-pseudo/vpn-ex"></label>
+      <label class="f">Token d'envoi — <span id="ghtok"></span><input type="password" id="s_ghpush" placeholder="github_pat_… (laisser vide = inchangé)"></label></div>
+      <div class="row" style="margin-top:12px"><label class="row"><span class="sw"><input type="checkbox" id="s_ghauto"><i></i></span>Mettre à jour les 3 fichiers après chaque cycle</label></div>
+      <div class="row" style="margin-top:12px"><button class="b sm" id="bGhLinks">⬆ Envoyer le dernier lot maintenant</button><button class="b sm" id="bGhCode">⬆ Envoyer le code du projet</button></div>
+      <div class="sub" id="ghinfo" style="margin-top:10px"></div></div>
+    <label class="f" style="margin-top:16px;max-width:420px">Token GitHub (optionnel — augmente la découverte)<input type="password" id="s_gh" placeholder="ghp_… (laisser vide = inchangé)"></label>
+    <div class="row" style="margin-top:18px"><button class="b p" id="bSave">Enregistrer</button><div class="sp"></div><button class="b d" id="bWipe">🧹 Vider mes configs extraites</button><button class="b d" id="bReset">Réinitialiser l'historique anti-doublons</button></div></div></section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>(n||0).toLocaleString("fr-FR");
+async function api(p,o={}){const r=await fetch(p,{headers:{"Content-Type":"application/json"},...o});if(!r.ok&&r.status!==409){throw new Error((await r.text()).slice(0,200))}return r.json()}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3200)}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let page="dash";
+$$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
+async function go(p){if(page==="set"&&status.dirty){try{await saveSettings(true)}catch(e){toast("Erreur : "+e.message)}}page=p;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));["dash","cfg","ch","px","alt","files","log","set"].forEach(x=>$("#p-"+x).classList.toggle("hide",x!==p));load()}
+function vtag(i){if(!i.alive)return '<span class="tag mu">?</span>';const v=i.is_vpn?'<span class="tag err">🛡️ VPN</span> ':'';return v+i.vcat==='mobile'?'<span class="tag ok">📱 mobile</span>':i.vcat==='residential'?'<span class="tag warn">🏠 résidentiel</span>':i.vcat==='datacenter'?'<span class="tag">🏢 datacenter</span>':'<span class="tag mu">?</span>'}
+function stat(l,v,s=""){return `<div class="card stat"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`}
+let S=null;
+async function status(){
+  S=await api("/api/status");const st=S.state,s=S.stats;
+  $("#stats").innerHTML=stat("Configs uniques",fmt(s.total_active),`${fmt(s.total_blocked)} bloquées`)+stat("Canaux valides",fmt(s.valid_channels),`${fmt(s.total_channels)} connus`)+stat("Canaux productifs",fmt(s.productive_channels),`${fmt(s.scanned_channels)} scannés`)+stat("Sources alt.",fmt(s.enabled_alt_sources),`${fmt(s.productive_alt_sources)} productives`)+stat("Proxys vivants",fmt(Object.values(s.proxies_alive||{}).reduce((a,b)=>a+b,0)),"mobile · résidentiel · datacenter");
+  const run=st.running_cycle;$("#sdot").className="dot"+(run?" run":"");
+  $("#sphase").textContent=run?"Cycle : "+st.cycle_phase:(st.discovering?"Découverte…":st.validating?"Validation…":(S.settings.auto_enabled==="1"?"Auto actif":"En pause"));
+  $("#snext").textContent=!run&&st.next_run_in_sec!=null?`Prochain cycle dans ${Math.floor(st.next_run_in_sec/60)}m ${st.next_run_in_sec%60}s`:"";
+  const tot=st.channels_total||0,dn=st.channels_done||0;$("#cbar").style.width=(tot?dn/tot*100:0)+"%";
+  $("#cphase").textContent=run?st.cycle_phase:"idle";$("#ctext").textContent=run?`${fmt(dn)} / ${fmt(tot)} sources traitées`:(typeof st.last_cycle_summary==="string"?st.last_cycle_summary:st.last_cycle_summary?`Dernier cycle : +${fmt(st.last_cycle_summary.new_count)} nouvelles, ${fmt(st.last_cycle_summary.duplicates_skipped??st.dups_skipped_current)} doublons`:"Aucun cycle actif");
+  $("#cnew").textContent="+"+fmt(st.new_found_current)+" nouvelles";$("#cdup").textContent=fmt(st.dups_skipped_current)+" doublons";
+  $("#bStart").disabled=run;
+  const pr=s.protocols||{},mx=Math.max(1,...Object.values(pr));
+  $("#protos").innerHTML=Object.entries(pr).map(([k,v])=>`<div class="proto"><b>${esc(k)}</b><div class="bar"><i style="width:${v/mx*100}%"></i></div><span>${fmt(v)}</span></div>`).join("")||'<div class="sub">—</div>';
+  $("#logbox").innerHTML=S.logs.map(l=>`<div class="${l.level}">[${esc(l.created_at.slice(11,19))}] ${esc(l.message)}</div>`).join("");
+  $("#chstats").innerHTML=stat("Valides",fmt(s.valid_channels))+stat("Invalides",fmt(s.invalid_channels))+stat("Non vérifiés",fmt(s.total_channels-s.valid_channels-s.invalid_channels),st.validating?`Validation ${fmt(st.validating.done)}/${fmt(st.validating.total)}`:"")+stat("Productifs",fmt(s.productive_channels));
+  const c=S.settings;if(page==="set"&&!status.filled&&!status.dirty){status.filled=1;$("#s_interval").value=c.scrape_interval_sec;$("#s_maxch").value=c.max_channels_per_cycle;$("#s_pages").value=c.pages_per_channel;$("#s_workers").value=c.max_workers;$("#s_auto").checked=c.auto_enabled==="1";$("#s_alt").checked=c.include_alt_sources==="1";$("#s_paste").checked=c.follow_paste_links==="1";$("#s_via").checked=c.via_proxy!=="0";$("#s_tw").value=c.test_workers||400;$("#twv").textContent=c.test_workers||400;$("#s_dw").value=c.discovery_workers||40;$("#dwv").textContent=c.discovery_workers||40;$("#s_ghrepo").value=c.gh_repo||"";$("#s_ghauto").checked=c.gh_auto!=="0"}
+  $("#pxstate").textContent=c.proxy_url==="set"?"✅ configuré":"❌ aucun (ton IP directe)";$("#ghtok").textContent=c.gh_push_token==="set"?"✅ enregistré":"❌ aucun";
+  const g=st.github;$("#ghinfo").innerHTML=g?`${g.state==="running"?"⏳":g.state==="ok"?"✅":"❌"} ${esc(g.message)}`+(g.urls?"<br>Adresses à coller dans « URL / abonnement » :<br>"+g.urls.map(u=>`<span class="mono">${esc(u)}</span>`).join("<br>"):""):(c.gh_repo?"Prêt : rien envoyé depuis le démarrage.":"Pas encore configuré.")
+}
+let co=0,cho=0;const L=50;
+async function loadCfg(){const q=encodeURIComponent($("#cq").value),p=$("#cproto").value,st=$("#cstat").value;
+  const d=await api(`/api/configs?limit=${L}&offset=${co}&q=${q}&protocol=${p}&status=${st}&category=${vc}`);
+  $("#cbody").innerHTML=d.items.map(i=>`<tr><td><span class="tag">${esc(i.protocol)}</span></td><td class="mono">${esc(i.host)}</td><td>${esc(i.port)}</td><td>${vtag(i)}</td><td>${esc(i.country||"")}</td><td>${esc(i.source_channel)}</td><td>${esc(i.first_seen_at.slice(0,16).replace("T"," "))}</td><td><button class="b sm" data-cp="${i.id}">Copier</button> <button class="b sm d" data-bl="${i.id}|${i.status}">${i.status==="active"?"Bloquer":"Réactiver"}</button></td></tr>`).join("");
+  window._items=Object.fromEntries(d.items.map(i=>[i.id,i]));$("#cinfo").textContent=`${co+1}–${Math.min(co+L,d.total)} sur ${fmt(d.total)}`;$("#cnext").disabled=co+L>=d.total;$("#cprev").disabled=!co}
+async function loadCh(){const q=encodeURIComponent($("#chq").value),f=$("#chf").value;
+  const d=await api(`/api/channels?limit=${L}&offset=${cho}&q=${q}&filter=${f}`);
+  $("#chbody").innerHTML=d.items.map(i=>`<tr><td><a href="#" data-open="https://t.me/s/${esc(i.name)}" style="color:#a5b4fc">@${esc(i.name)}</a></td><td>${i.valid===1?'<span class="tag ok">valide</span>':i.valid===0?'<span class="tag err">invalide</span>':'<span class="tag mu">?</span>'}${i.enabled?"":' <span class="tag warn">off</span>'}</td><td>${esc(i.members||"—")}</td><td>${fmt(i.total_found)}</td><td class="mono">${i.n_vpn} / ${i.n_mobile} / ${i.n_resi} / ${i.n_dc}</td><td>${esc((i.last_scanned_at||"jamais").slice(0,16).replace("T"," "))}</td><td><span class="tag ${i.category==='vpn'?'':'warn'}">${esc(i.category)}</span></td><td><span class="tag mu">${esc(i.source)}</span></td><td><button class="b sm" data-tg="${esc(i.name)}|${i.enabled?0:1}">${i.enabled?"Désactiver":"Activer"}</button> <button class="b sm d" data-rm="${esc(i.name)}">✕</button></td></tr>`).join("");
+  $("#chinfo").textContent=`${cho+1}–${Math.min(cho+L,d.total)} sur ${fmt(d.total)}`;$("#chnext").disabled=cho+L>=d.total;$("#chprev").disabled=!cho}
+async function loadAlt(){const q=encodeURIComponent($("#altq").value);const d=await api(`/api/alt-sources?q=${q}`);
+  $("#altbody").innerHTML=d.items.slice(0,400).map(i=>`<tr><td title="${esc(i.url)}">${esc(i.name)}</td><td><span class="tag">${esc(i.kind)}</span></td><td>${fmt(i.total_found)}</td><td class="mono">${i.n_vpn} / ${i.n_mobile} / ${i.n_resi} / ${i.n_dc}</td><td>${esc((i.last_scanned_at||"jamais").slice(0,16).replace("T"," "))}</td><td>${i.error_count?`<span class="tag err">${i.error_count}</span>`:"0"}</td><td><button class="b sm" data-at="${esc(i.url)}|${i.enabled?0:1}">${i.enabled?"Désactiver":"Activer"}</button> <button class="b sm d" data-ar="${esc(i.url)}">✕</button></td></tr>`).join("")}
+async function loadFiles(){const d=await api("/api/batches");$("#fbody").innerHTML=d.batches.map(b=>`<tr><td>${esc(b.filename)} ${b.is_legacy?'<span class="tag mu">import</span>':""}</td><td>${fmt(b.node_count)}</td><td>${fmt(b.duplicates_skipped)}</td><td>${esc(b.created_at.slice(0,16).replace("T"," "))}</td><td><button class="b sm" data-save="/${esc(b.rel_path)}|${esc(b.filename)}">Enregistrer</button> <button class="b sm" data-copy="/${esc(b.rel_path)}">Copier</button></td></tr>`).join("")}
+function load(){status();({px:loadPx,cfg:loadCfg,ch:loadCh,alt:loadAlt,files:loadFiles,set:()=>{status.filled=0;status()}})[page]?.()}
+document.addEventListener("click",async e=>{const t=e.target.closest("button,a");if(!t)return;const D=t.dataset;
+  try{
+  if(D.open){e.preventDefault();window.pywebview?window.pywebview.api.open_url(D.open):window.open(D.open)}
+  if(D.copy){const x=await (await fetch(D.copy)).text();await copy(x);toast("Copié ("+fmt(x.split("\n").length)+" lignes)")}
+  if(D.save){const[u,n]=D.save.split("|");if(window.pywebview){const r=await window.pywebview.api.save_url(u,n);toast(r)}else location=u+(u.includes("?")?"&":"?")+"download=1"}
+  if(D.cp){await copy(window._items[D.cp].raw_uri);toast("Config copiée")}
+  if(D.bl){const[i,s]=D.bl.split("|");await api("/api/configs/"+i,{method:"PATCH",body:JSON.stringify({status:s==="active"?"blocked":"active"})});loadCfg()}
+  if(D.tg){const[n,v]=D.tg.split("|");await api("/api/channels",{method:"PATCH",body:JSON.stringify({name:n,enabled:v==="1"})});loadCh()}
+  if(D.rm){await api("/api/channels?name="+encodeURIComponent(D.rm),{method:"DELETE"});loadCh()}
+  if(D.at){const[u,v]=D.at.split("|");await api("/api/alt-sources",{method:"PATCH",body:JSON.stringify({url:u,enabled:v==="1"})});loadAlt()}
+  if(D.ar){await api("/api/alt-sources?url="+encodeURIComponent(D.ar),{method:"DELETE"});loadAlt()}
+  }catch(err){toast("Erreur : "+err.message)}});
+async function copy(x){try{await navigator.clipboard.writeText(x)}catch{const a=document.createElement("textarea");a.value=x;document.body.append(a);a.select();document.execCommand("copy");a.remove()}}
+const act=(id,fn)=>$(id).onclick=async()=>{try{await fn()}catch(e){toast("Erreur : "+e.message)}};
+act("#bStart",async()=>{const r=await api("/api/scrape/start",{method:"POST"});toast(r.message);status()});
+act("#bStop",async()=>{const r=await api("/api/scrape/stop",{method:"POST"});toast(r.message)});
+act("#bDisc",async()=>{const r=await api("/api/channels/discover",{method:"POST"});toast(r.message)});
+act("#bVal",async()=>{const r=await api("/api/channels/validate",{method:"POST",body:JSON.stringify({limit:5000})});toast(r.message)});
+act("#bPurge",async()=>{if(!confirm("Supprimer définitivement tous les canaux invalides ?"))return;const r=await api("/api/channels/purge-invalid",{method:"POST"});toast(r.deleted+" supprimés");loadCh()});
+act("#bChAdd",async()=>{const r=await api("/api/channels",{method:"POST",body:JSON.stringify({channels:$("#chadd").value})});toast(r.added_count+" ajouté(s)");$("#chadd").value="";loadCh()});
+act("#bAltAdd",async()=>{const r=await api("/api/alt-sources",{method:"POST",body:JSON.stringify({urls:$("#alturl").value,kind:$("#altkind").value})});toast(r.added_count+" ajoutée(s)");$("#alturl").value="";loadAlt()});
+act("#bImp",()=>{const b=$("#impbox");b.style.display=b.style.display==="none"?"block":"none"});
+act("#bImpGo",async()=>{const r=await api("/api/configs/import",{method:"POST",body:JSON.stringify({text:$("#imptxt").value,mode:"active"})});toast(`${r.inserted} ajoutées, ${r.duplicates} doublons`);$("#imptxt").value="";loadCfg()});
+$("#s_tw").oninput=()=>$("#twv").textContent=$("#s_tw").value;$("#s_dw").oninput=()=>$("#dwv").textContent=$("#s_dw").value;
+act("#bProxyClear",async()=>{await api("/api/settings",{method:"POST",body:JSON.stringify({proxy_url:""})});status.filled=0;toast("Proxy retiré")});
+async function saveSettings(quiet){const b={scrape_interval_sec:+$("#s_interval").value,max_channels_per_cycle:+$("#s_maxch").value,pages_per_channel:+$("#s_pages").value,max_workers:+$("#s_workers").value,auto_enabled:$("#s_auto").checked,include_alt_sources:$("#s_alt").checked,follow_paste_links:$("#s_paste").checked};
+  for(const k of ["scrape_interval_sec","max_channels_per_cycle","pages_per_channel","max_workers"]){if(!(b[k]>0)){delete b[k]}}
+  if($("#s_gh").value)b.github_token=$("#s_gh").value;if($("#s_ghpush").value)b.gh_push_token=$("#s_ghpush").value;b.gh_repo=$("#s_ghrepo").value;b.gh_auto=$("#s_ghauto").checked;if($("#s_proxy").value)b.proxy_url=$("#s_proxy").value;b.via_proxy=$("#s_via").checked;b.test_workers=+$("#s_tw").value;b.discovery_workers=+$("#s_dw").value;
+  const r=await api("/api/settings",{method:"POST",body:JSON.stringify(b)});if(r&&r.ok===false)throw new Error(r.error||"refusé");
+  if(b.github_token||b.proxy_url||b.gh_push_token){$("#s_gh").value="";$("#s_proxy").value="";$("#s_ghpush").value="";status.filled=0}
+  status.dirty=false;toast(quiet?"✓ Enregistré automatiquement":"Paramètres enregistrés")}
+act("#bSave",()=>saveSettings(false));
+$$("#p-set input").forEach(el=>{el.addEventListener("input",()=>{status.dirty=true;clearTimeout(saveSettings.t);if(el.type!=="password")saveSettings.t=setTimeout(()=>saveSettings(true).catch(e=>toast("Erreur : "+e.message)),900)});el.addEventListener("change",()=>{if(el.type!=="password"&&status.dirty)saveSettings(true).catch(e=>toast("Erreur : "+e.message))})});
+act("#bGhLinks",async()=>{await saveSettings(true);const r=await api("/api/github/links",{method:"POST"});toast(r.message)});
+act("#bGhCode",async()=>{await saveSettings(true);const r=await api("/api/github/code",{method:"POST"});toast(r.message)});
+act("#bWipe",async()=>{if(!confirm("Supprimer TOUTES les configs extraites, les lots, les fichiers du dossier extractions et les fichiers OpenVPN ?\n\nLes canaux, les sources, les réglages et la mémoire anti-doublon sont gardés : les configs déjà vues ne reviendront pas.\n\nC'est définitif."))return;const r=await api("/api/configs/wipe",{method:"POST",body:JSON.stringify({confirm:"VIDER"})});toast(r.message)});
+act("#bReset",async()=>{if(!confirm("Réinitialiser TOUT l'historique anti-doublons ?\n\nLes configs déjà vues pourront revenir comme nouvelles."))return;await api("/api/history/reset",{method:"POST",body:JSON.stringify({confirm:"RESET"})});toast("Historique réinitialisé");status()});
+[["#cq",()=>{co=0;loadCfg()}],["#cproto",()=>{co=0;loadCfg()}],["#ccat",()=>{co=0;loadCfg()}],["#cstat",()=>{co=0;loadCfg()}],["#chq",()=>{cho=0;loadCh()}],["#chf",()=>{cho=0;loadCh()}],["#altq",loadAlt]].forEach(([s,f])=>$(s).oninput=f);
+$("#cprev").onclick=()=>{co=Math.max(0,co-L);loadCfg()};$("#cnext").onclick=()=>{co+=L;loadCfg()};
+$("#chprev").onclick=()=>{cho=Math.max(0,cho-L);loadCh()};$("#chnext").onclick=()=>{cho+=L;loadCh()};
+
+let po=0;const CATI={mobile:"📱 mobile",residential:"🏠 résidentiel",datacenter:"🏢 datacenter",inconnu:"? inconnu"};
+function pxQ(){return `category=${$("#pxcat").value}&type=${$("#pxtype").value}`}
+async function loadPx(){const q=encodeURIComponent($("#pxq").value);
+  const d=await api(`/api/proxies?limit=${L}&offset=${po}&q=${q}&${pxQ()}`);
+  $("#pxbody").innerHTML=d.items.map(i=>`<tr><td><span class="tag">${esc(i.type)}</span></td><td class="mono">${esc(i.host)}:${i.port}</td><td><span class="tag ${i.category==='mobile'?'ok':i.category==='residential'?'warn':'mu'}">${esc(CATI[i.category]||'—')}</span></td><td>${esc(i.country||"")}</td><td>${esc(i.isp||"")}</td><td>${i.latency_ms} ms</td><td><button class="b sm" data-cp2="${esc(i.type)}://${esc(i.host)}:${i.port}">Copier</button></td></tr>`).join("");
+  $("#pxinfo").textContent=`${d.items.length?po+1:0}–${Math.min(po+L,d.total)} sur ${fmt(d.total)}`;$("#pxnext").disabled=po+L>=d.total;$("#pxprev").disabled=!po}
+function pxStats(){if(!S)return;const s=S.stats,a=s.proxies_alive||{},pp=S.proxy_progress||{},cc=s.channels_by_category||{};
+  const ch=k=>cc[k]?`${fmt(cc[k].valid||0)} canaux valides / ${fmt(cc[k].total)}`:"0 canal";
+  $("#pxstats").innerHTML=stat("📱 Mobile",fmt(a.mobile),ch("mobile"))+stat("🏠 Résidentiel",fmt(a.residential),ch("residential"))+stat("🏢 Datacenter",fmt(a.datacenter),ch("datacenter"))+stat("Collectés",fmt(s.proxies_total),`${fmt(s.proxies_checked)} testés`);
+  const ph=pp.phase||"idle";$("#pxphase").textContent=ph==="idle"?"Inactif":"Étape : "+ph;$("#pxprog").textContent=ph==="idle"?"":`${fmt(pp.done)} / ${fmt(pp.total)}`;$("#pxbar").style.width=(pp.total?pp.done/pp.total*100:0)+"%"}
+act("#bPxGo",async()=>{const r=await api("/api/proxies/collect",{method:"POST",body:JSON.stringify({max_check:60000})});toast(r.message)});
+act("#bSites",async()=>{const r=await api("/api/alt-sources/find-sites",{method:"POST"});toast(r.message)});
+act("#bOvpn",async()=>{if(window.pywebview){toast(await window.pywebview.api.save_url("/ovpn.zip","serveurs_openvpn.zip"))}else location="/ovpn.zip"});
+act("#bPxDisc",async()=>{const r=await api("/api/channels/discover-proxy",{method:"POST"});toast(r.message)});
+act("#bPxCopy",async()=>{const x=await (await fetch("/proxies.txt?"+pxQ())).text();await copy(x);toast("Copié ("+fmt(x?x.split("\n").length:0)+" proxys)")});
+act("#bPxSave",async()=>{const u="/proxies.txt?"+pxQ();if(window.pywebview){toast(await window.pywebview.api.save_url(u,"proxies.txt"))}else location=u+"&download=1"});
+["#pxcat","#pxtype","#pxq"].forEach(x=>$(x).oninput=()=>{po=0;loadPx()});
+$("#pxprev").onclick=()=>{po=Math.max(0,po-L);loadPx()};$("#pxnext").onclick=()=>{po+=L;loadPx()};
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-cp2]");if(t){await copy(t.dataset.cp2);toast("Proxy copié")}});
+
+function vStats(){if(!S)return;const a=S.stats.vpn_alive||{},c=S.stats.vpn_sources||{},p=S.vpn_progress||{};
+  $("#vstats").innerHTML=stat("🛡️ VPN",fmt(a.vpn),`${fmt(c.vpn)} sources`)+stat("📱 Mobile",fmt(a.mobile),`${fmt(c.mobile)} sources`)+stat("🏠 Résidentiel",fmt(a.residential),`${fmt(c.residential)} sources`)+stat("🏢 Datacenter",fmt(a.datacenter),`${fmt(c.datacenter)} sources`);
+  $("#vprog").textContent=p.phase&&p.phase!=="idle"?`${p.phase} : ${fmt(p.done)} / ${fmt(p.total)}`:""}
+act("#bVcl",async()=>{const r=await api("/api/vpn/classify",{method:"POST",body:JSON.stringify({max_hosts:60000})});toast(r.message)});
+act("#bVcat",async()=>{const x=await (await fetch("/all.txt?category="+($("#ccat").value||"")+"&protocol="+$("#cproto").value)).text();await copy(x);toast("Copié ("+fmt(x?x.split("\n").length:0)+" configs)")});
+
+function goal(){if(!S)return;const n=S.stats.sources_valid||0,c=S.stats.vpn_sources||{},sn=S.state.snowball;
+  $("#goaltxt").textContent=`${fmt(n)} / 100 000`;$("#goalbar").style.width=Math.min(100,n/1000)+"%";
+  $("#goalsub").textContent=`🛡️ ${fmt(c.vpn)} · 📱 ${fmt(c.mobile)} · 🏠 ${fmt(c.residential)} · 🏢 ${fmt(c.datacenter)} sources qui publient ce type`+(sn?` — croissance : tour ${sn.round}/${sn.rounds} (${sn.step})`:"")}
+act("#bSnow",async()=>{const r=await api("/api/channels/snowball",{method:"POST",body:JSON.stringify({rounds:+$("#snrounds").value||0})});toast(r.message)});
+act("#bSnowStop",async()=>{const r=await api("/api/channels/snowball-stop",{method:"POST"});toast(r.message)});
+load();
+let offline=false;
+async function tick(){
+  try{await Promise.race([status(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("timeout")),12000))]);pxStats();vStats();goal();
+    if(offline){offline=false;toast("Connexion rétablie")}
+  }catch(e){if(!offline){offline=true;$("#sphase").textContent="Moteur occupé…"}}
+  setTimeout(tick,2500);
+}
+setTimeout(tick,2500);
+</script>
+</body>
+</html>
