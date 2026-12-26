@@ -1289,10 +1289,8 @@ def github_send(what, links=None, label=""):
                 raise github_sync.GitHubError("Aucun lien à envoyer : lance d'abord un cycle.")
             r = github_sync.publish_links(token, repo, links, label)
             urls = r["urls"]
-            msg = f"GitHub mis à jour : {r['kept']} liens répartis dans 3 fichiers"
+            msg = f"GitHub mis à jour : {r['kept']} nouveaux liens répartis sans doublon dans les 3 fichiers (environ {r['kept'] // 3} chacun)"
             msg += f" ({r['skipped']} en trop pour 3 × 15 Mo, non envoyés)." if r["skipped"] else "."
-        if getattr(github_sync.USED_DIRECT, "v", False):
-            msg += " (le proxy coupait : envoi fini en direct)"
         add_log(msg)
         with STATE_LOCK:
             STATE["github"] = {"state": "ok", "message": msg, "urls": urls}

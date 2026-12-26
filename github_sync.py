@@ -1,5 +1,5 @@
 """Envoi vers GitHub : 3 fichiers de liens VPN (15 Mo max chacun), remplacés à chaque cycle,
-et le code du projet. Passe par l'API GitHub (pas besoin de git), avec le proxy de l'application."""
+et le code du projet. Passe par l'API GitHub (pas besoin de git), en direct, sans le proxy."""
 import base64
 import json
 import os
@@ -55,8 +55,7 @@ USED_DIRECT = threading.local()
 
 
 def _call(token, method, path, body=None, ok_missing=False):
-    """Appel à l'API GitHub. Si le proxy coupe la connexion, on réessaie (5 fois),
-    puis on passe en direct : c'est ton propre compte GitHub, ton IP n'y change rien."""
+    """Appel à l'API GitHub, toujours en direct (jamais par le proxy). Réessaie si la connexion coupe."""
     data = json.dumps(body).encode() if body is not None else None
     last = None
     for attempt in range(7):
@@ -64,13 +63,9 @@ def _call(token, method, path, body=None, ok_missing=False):
             "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "vpn-ex-app",
             **({"Content-Type": "application/json"} if data else {})})
-        direct = attempt >= 5
         try:
-            with (DIRECT.open if direct else urllib.request.urlopen)(req, timeout=180) as r:
-                out = json.loads(r.read() or b"{}")
-            if direct:
-                USED_DIRECT.v = True
-            return out
+            with DIRECT.open(req, timeout=180) as r:
+                return json.loads(r.read() or b"{}")
         except urllib.error.HTTPError as e:
             if ok_missing and e.code in (404, 409):
                 return None
@@ -134,7 +129,9 @@ def raw_urls(repo, branch="main"):
 def publish_links(token, repo, links, label):
     texts, kept = split_links(links)
     files = {name: text.encode("utf-8") for name, text in zip(FILES, texts)}
-    branch, changed = push(token, repo, files, f"Mise à jour des liens VPN : {kept} liens ({label})")
+    counts = [t.count("\n") for t in texts]
+    msg = f"{kept} nouveaux liens répartis sans doublon : " + " + ".join(f"{n} dans {f}" for n, f in zip(counts, FILES)) + f" ({label})"
+    branch, changed = push(token, repo, files, msg)
     return {"kept": kept, "skipped": len(links) - kept, "changed": changed, "urls": raw_urls(repo, branch)}
 
 
